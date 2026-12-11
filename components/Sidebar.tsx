@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  Gift,
   HelpCircle,
   LayoutDashboard,
   LogOut,
@@ -59,6 +60,14 @@ export const navigationItems: NavGroup[] = [
       { href: "/almacen/abastecimiento", label: "Abastecimiento" },
       { href: "/almacen/productos", label: "Productos Almacén" },
       { href: "/almacen/vencimientos", label: "Vencimientos" },
+    ],
+  },
+  {
+    label: "Navidad",
+    icon: Gift,
+    items: [
+      { href: "/canastas", label: "Canastas" },
+      { href: "/canastas/pedidos", label: "Pedidos navideños" },
     ],
   },
   {
