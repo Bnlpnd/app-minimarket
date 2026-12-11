@@ -9,13 +9,11 @@
  */
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabaseClient";
 import { setStoredAppUser } from "@/lib/authRoles";
 import { BrandIso } from "@/components/ui/BrandMark";
 
 export default function AuthCallbackPage() {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -31,7 +29,8 @@ export default function AuthCallbackPage() {
       const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const oauthErr = q.get("error_description") || h.get("error_description") || q.get("error") || h.get("error");
       if (oauthErr) {
-        router.replace(
+        // Navegacion completa para que la tienda lea el error y re-evalue sesion.
+        window.location.replace(
           `/?authError=${encodeURIComponent(
             `No pudimos iniciar sesión con Google: ${decodeURIComponent(oauthErr).replace(/\+/g, " ")}. Crea tu cuenta con tu correo o intenta de nuevo.`,
           )}`,
@@ -56,7 +55,7 @@ export default function AuthCallbackPage() {
       const { data: userData } = await supabase.auth.getUser();
       const user = userData.user;
       if (!user?.email) {
-        router.replace(
+        window.location.replace(
           `/?authError=${encodeURIComponent(
             "No se pudo completar el inicio con Google. Crea tu cuenta con tu correo o intenta de nuevo.",
           )}`,
@@ -90,11 +89,14 @@ export default function AuthCallbackPage() {
         apellidos: profile.apellidos,
         cliente_id: profile.cliente_id,
       });
-      router.replace("/");
+      // Navegacion completa: fuerza recarga para que el encabezado de la tienda
+      // tome la sesion recien guardada (el provider del layout no se re-monta
+      // en una navegacion interna).
+      window.location.replace("/");
     }
 
     void run();
-  }, [router]);
+  }, []);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-crema px-6 text-center">
