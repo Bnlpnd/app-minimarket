@@ -10,7 +10,8 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Plus, Search, ShoppingBasket } from "lucide-react";
+import Link from "next/link";
+import { Check, Gift, Plus, Search, ShoppingBasket } from "lucide-react";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { useCart } from "@/lib/cart";
 import { supabase, supabaseConfigError } from "@/lib/supabaseClient";
@@ -130,6 +131,22 @@ export function Storefront() {
           </p>
         </div>
       </section>
+
+      {/* Banner campaña navideña */}
+      <Link
+        href="/canasta-navidad"
+        className="block border-b border-halo-200 bg-gradient-to-r from-santa-800 to-santa-700"
+      >
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <span className="flex items-center gap-2 text-sm font-semibold text-white">
+            <Gift className="h-5 w-5 text-halo-400" />
+            🎄 Canastas Navideñas — arma y pide la tuya
+          </span>
+          <span className="shrink-0 rounded-full bg-halo-500 px-3 py-1 text-xs font-bold text-white">
+            Ver canastas →
+          </span>
+        </div>
+      </Link>
 
       {/* Buscador + categorias */}
       <div className="sticky top-16 z-30 border-b border-slate-200 bg-crema/95 backdrop-blur">

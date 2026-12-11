@@ -501,3 +501,92 @@ export interface ClienteAbono {
   created_at: string;
   updated_at: string;
 }
+
+// ===== Campañas comerciales / Canastas =====
+
+export interface Campania {
+  id: string;
+  slug: string;
+  nombre: string;
+  descripcion: string | null;
+  activa: boolean;
+  orden: number;
+  fecha_inicio: string | null;
+  fecha_fin: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Canasta {
+  id: string;
+  campania_id: string;
+  slug: string;
+  nombre: string;
+  descripcion: string | null;
+  /** Precio del modelo. null => se solicita cotización. */
+  precio: number | null;
+  /** Ajuste/empaque: suma(items) + precio_canasta = precio del modelo. */
+  precio_canasta: number;
+  imagen_url: string | null;
+  disponible: boolean;
+  personalizable: boolean;
+  orden: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CanastaItem {
+  id: string;
+  canasta_id: string;
+  producto_id: string | null;
+  nombre: string;
+  marca: string | null;
+  presentacion: string | null;
+  cantidad: number;
+  precio_unitario: number | null;
+  orden: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type CanastaPedidoTipo = "precio" | "cotizacion";
+export type CanastaPedidoEstado =
+  | "nuevo"
+  | "contactado"
+  | "confirmado"
+  | "entregado"
+  | "cancelado";
+
+export interface CanastaPedido {
+  id: string;
+  campania_id: string | null;
+  cliente_id: string | null;
+  cliente_nombre: string;
+  cliente_telefono: string;
+  tipo: CanastaPedidoTipo;
+  total: number | null;
+  cantidad_canastas: number;
+  detalle: CanastaPedidoDetalle[];
+  nota: string | null;
+  estado: CanastaPedidoEstado;
+  mensaje_whatsapp: string | null;
+  origen: string;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Snapshot de una línea del pedido (se guarda en canasta_pedidos.detalle jsonb). */
+export interface CanastaPedidoDetalle {
+  nombre: string;
+  cantidad: number;
+  cotizacion: boolean;
+  precio_unitario: number | null;
+  subtotal: number | null;
+  items: {
+    nombre: string;
+    marca: string | null;
+    presentacion: string | null;
+    cantidad: number;
+    precio_unitario: number | null;
+  }[];
+}
