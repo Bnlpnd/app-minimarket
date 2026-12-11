@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import { setStoredAppUser } from "@/lib/authRoles";
+import { isStaffRole, setStoredAppUser } from "@/lib/authRoles";
 import { BrandIso } from "@/components/ui/BrandMark";
 
 export default function AuthCallbackPage() {
@@ -89,6 +89,17 @@ export default function AuthCallbackPage() {
         apellidos: profile.apellidos,
         cliente_id: profile.cliente_id,
       });
+
+      // El staff (admin/trabajador) opera con la anon key: si entra por Google,
+      // descartamos la sesion de Supabase Auth para que el panel no caiga en las
+      // politicas RLS de cliente (que ocultarian pedidos/clientes). Los clientes
+      // SI conservan la sesion autenticada (la necesitan para ver lo suyo).
+      if (isStaffRole(profile.rol)) {
+        await supabase.auth.signOut().catch(() => {});
+        window.location.replace("/dashboard");
+        return;
+      }
+
       // Navegacion completa: fuerza recarga para que el encabezado de la tienda
       // tome la sesion recien guardada (el provider del layout no se re-monta
       // en una navegacion interna).
